@@ -32,9 +32,9 @@ select
     daily.ride_date,
     cast(date_trunc('month', daily.ride_date) as date)   as ride_month,
     year(daily.ride_date)                                as ride_year,
-    weekday(daily.ride_date) + 1                         as day_of_week,     -- 1 = Monday ... 7 = Sunday
-    date_format(daily.ride_date, 'EEEE')                 as day_name,
-    weekday(daily.ride_date) >= 5                        as is_weekend,
+    {{ day_of_week_iso('daily.ride_date') }}             as day_of_week,     -- 1 = Monday ... 7 = Sunday
+    {{ day_name('daily.ride_date') }}                    as day_name,
+    {{ is_weekend('daily.ride_date') }}                  as is_weekend,
 
     daily.trips,
     daily.member_trips,

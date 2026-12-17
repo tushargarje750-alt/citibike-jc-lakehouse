@@ -13,7 +13,7 @@
         ~ "(select count(*) from " ~ ref('dim_stations') ~ ") as stations, "
         ~ "(select count(*) from " ~ ref('dim_weather_daily') ~ ") as weather_days"
     ) %}
-    {% set t = totals.rows[0] %}
+    {% set t = rows_as_dicts(totals)[0] %}
 
     {% set trips = run_query(
         "select min(started_date) as first_day, max(started_date) as last_day, "
@@ -21,10 +21,10 @@
         ~ "sum(case when member_casual = 'casual' then 1 else 0 end) as casuals, "
         ~ "sum(case when not has_end_station then 1 else 0 end) as no_end_station, "
         ~ "sum(case when temperature_mean_c is null then 1 else 0 end) as no_weather, "
-        ~ "round(percentile_approx(duration_seconds, 0.5) / 60.0, 1) as median_minutes "
+        ~ "round(" ~ percentile_value('duration_seconds', 0.5) ~ " / 60.0, 1) as median_minutes "
         ~ "from " ~ ref('fct_trips')
     ) %}
-    {% set f = trips.rows[0] %}
+    {% set f = rows_as_dicts(trips)[0] %}
 
     {% set reasons = run_query(
         "select rejection_reason, count(*) as n from " ~ ref('trips_quarantine')
@@ -50,15 +50,15 @@
     {% do log("median trip minutes:       " ~ f['median_minutes'], info=true) %}
     {% do log("stations / weather days:   " ~ t['stations'] ~ " / " ~ t['weather_days'], info=true) %}
     {% do log("----- rejected rows by reason -----", info=true) %}
-    {% for row in reasons.rows %}
+    {% for row in rows_as_dicts(reasons) %}
         {% do log(row['rejection_reason'] ~ ": " ~ row['n'], info=true) %}
     {% endfor %}
     {% do log("----- accepted trips by bike type -----", info=true) %}
-    {% for row in bikes.rows %}
+    {% for row in rows_as_dicts(bikes) %}
         {% do log(row['rideable_type'] ~ ": " ~ row['n'], info=true) %}
     {% endfor %}
     {% do log("----- stations by area -----", info=true) %}
-    {% for row in areas.rows %}
+    {% for row in rows_as_dicts(areas) %}
         {% do log(row['area'] ~ ": " ~ row['n'], info=true) %}
     {% endfor %}
     {% do log("============================================", info=true) %}

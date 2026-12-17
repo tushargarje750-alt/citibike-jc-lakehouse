@@ -15,7 +15,7 @@ measured as (
 
     select
         *,
-        timestampdiff(SECOND, started_at, ended_at) as duration_seconds
+        {{ seconds_between('started_at', 'ended_at') }} as duration_seconds
     from trips
 
 ),

@@ -4,7 +4,7 @@
         unique_key='ride_id',
         incremental_strategy='merge',
         on_schema_change='append_new_columns',
-        liquid_clustered_by=['started_date']
+        liquid_clustered_by=(['started_date'] if target.type == 'databricks' else none)
     )
 }}
 
@@ -41,9 +41,9 @@ select
     trips.ended_at,
     cast(trips.started_at as date)                        as started_date,
     hour(trips.started_at)                                as started_hour,
-    weekday(trips.started_at) + 1                         as day_of_week,      -- 1 = Monday ... 7 = Sunday
-    date_format(trips.started_at, 'EEEE')                 as day_name,
-    weekday(trips.started_at) >= 5                        as is_weekend,
+    {{ day_of_week_iso('trips.started_at') }}             as day_of_week,      -- 1 = Monday ... 7 = Sunday
+    {{ day_name('trips.started_at') }}                    as day_name,
+    {{ is_weekend('trips.started_at') }}                  as is_weekend,
 
     trips.duration_seconds,
     round(trips.duration_seconds / 60.0, 2)               as duration_minutes,

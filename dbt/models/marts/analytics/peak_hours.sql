@@ -23,7 +23,7 @@ hourly as (
     select
         day_of_week,
         max(day_name)                     as day_name,
-        max(is_weekend)                   as is_weekend,
+        {{ bool_or_agg('is_weekend') }}   as is_weekend,
         started_hour,
         member_casual,
         count(*)                          as trips,

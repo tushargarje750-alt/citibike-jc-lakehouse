@@ -30,7 +30,7 @@ calendar as (
         weather.weather_date,
         weather.temperature_band,
         weather.is_wet_day,
-        weekday(weather.weather_date) >= 5      as is_weekend,
+        {{ is_weekend('weather.weather_date') }} as is_weekend,
         coalesce(daily.trips, 0)                as trips,
         coalesce(daily.member_trips, 0)         as member_trips,
         coalesce(daily.casual_trips, 0)         as casual_trips

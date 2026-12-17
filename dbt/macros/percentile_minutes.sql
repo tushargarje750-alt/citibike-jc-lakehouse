@@ -5,5 +5,5 @@
   again returned NULL when this was tested on Spark 4.0.
 #}
 {% macro percentile_minutes(fraction) -%}
-    round(percentile_approx(duration_seconds, {{ fraction }}) / 60.0, 2)
+    round({{ percentile_value('duration_seconds', fraction) }} / 60.0, 2)
 {%- endmacro %}

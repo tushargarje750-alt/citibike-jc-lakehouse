@@ -15,3 +15,20 @@ citibike_lakehouse:
       threads: 4
       connect_retries: 3
       connect_timeout: 300        # the serverless warehouse may need to wake up first
+
+    # v2: the same project on Snowflake.  Run with:  dbt build --target snowflake
+    # Key-pair login as the service user from infra/terraform-snowflake; the key file
+    # stays in ~/.snowflake/keys. Only this target's env vars are read when it is used.
+    snowflake:
+      type: snowflake
+      account: "{{ env_var('SNOWFLAKE_ACCOUNT') }}"
+      user: "{{ env_var('SNOWFLAKE_USER') }}"
+      private_key_path: "{{ env_var('SNOWFLAKE_PRIVATE_KEY_PATH') | replace('~', env_var('HOME', '~'), 1) }}"
+      role: "{{ env_var('SNOWFLAKE_ROLE') }}"
+      warehouse: "{{ env_var('SNOWFLAKE_WAREHOUSE') }}"
+      database: "{{ env_var('SNOWFLAKE_DATABASE') }}"
+      schema: citibike            # models go to citibike_silver / citibike_gold (generate_schema_name)
+      threads: 4
+      query_tag: "citibike:dbt"
+      client_session_keep_alive: false
+      connect_retries: 2

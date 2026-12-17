@@ -44,8 +44,8 @@ select
         when station_id like 'HB%' then 'Hoboken'
         else 'Outside JC/Hoboken'
     end                                           as area,
-    round(percentile_approx(latitude, 0.5), 6)    as latitude,
-    round(percentile_approx(longitude, 0.5), 6)   as longitude,
+    round({{ percentile_value('latitude', 0.5) }}, 6)    as latitude,
+    round({{ percentile_value('longitude', 0.5) }}, 6)   as longitude,
     cast(min(seen_at) as date)                    as first_seen_date,
     cast(max(seen_at) as date)                    as last_seen_date,
     sum(is_start)                                 as trips_started,
