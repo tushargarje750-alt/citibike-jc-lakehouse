@@ -1,0 +1,2 @@
+# Airflow itself needs nothing extra. dbt and the Snowflake driver are installed in their
+# own virtualenv from dbt-requirements.txt (see Dockerfile).

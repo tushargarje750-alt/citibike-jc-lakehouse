@@ -381,6 +381,19 @@ The Databricks warehouse first refused the connection ("Cannot create the resour
 | Credits used, 2026-12-09 to 2026-12-17 | 0.2437 in total: `CITIBIKE_WH` 0.2403, cloud services 0.0018, `COMPUTE_WH` 0.0016 | `INFORMATION_SCHEMA.WAREHOUSE_METERING_HISTORY` |
 | In dollars | about $0.49 at the Standard edition price of $2 per credit | |
 
+## v2 Phase 2 — Airflow (2026-12-17)
+
+| Item | Value | Source |
+|---|---|---|
+| Tools | Docker Desktop 4.103.0 (Engine 29.10.2, linux/arm64), Astro CLI 1.48.1, Astro Runtime 3.4-2 (Airflow 3.4.1, Python 3.14.10); dbt 1.12.6 with dbt-snowflake 1.12.6 in the image | `docker version`, `astro version`, `astro dev pytest`, `dbt --version` in the container |
+| DAG and alert tests | 12 passed (7 for the DAGs, 5 for the e-mail) | `astro dev pytest` |
+| Manual pipeline run | Success on the first try; 1 min 7 s in total: `load_bronze` 16.4 s, `dbt_run` 33.1 s, `dbt_test` 16.3 s | Airflow UI, run `manual__2026-12-17T15:05:27` |
+| Scheduled run created when the DAG was switched on | Success on the first try | Airflow task logs, run `scheduled__2026-12-14T12:00:00` |
+| `load_bronze` (both runs) | 0 files loaded, 70 skipped; 5,511,121 rows in bronze; 0 of 70 months with a mismatch; 4,120 weather days | load summary in the task log |
+| `dbt_run` (both runs) | 13 of 13 models; 30.03 s and 33.32 s inside dbt | task log |
+| `dbt_test` (manual run) | 74 of 74 (73 data tests, 1 unit test) in 13.98 s inside dbt; 0 warnings | task log |
+| Failure e-mail | Received about a minute after triggering `alert_test`; names the DAG, task, run, attempt and error | Gmail |
+
 ## Notes on numbers that were measured at different times
 
 - The CI run measured in Phase 6 executed 46 Python unit tests. The suite grew to 53 in Phase 7;

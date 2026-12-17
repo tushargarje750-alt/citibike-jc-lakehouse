@@ -1,0 +1,4 @@
+# Installed into /usr/local/airflow/dbt_venv (see Dockerfile), the same versions as the repo's
+# requirements-dev.txt. dbt-snowflake brings snowflake-connector-python, which the loader uses.
+dbt-core==1.12.6
+dbt-snowflake==1.12.6

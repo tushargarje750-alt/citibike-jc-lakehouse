@@ -1,0 +1,10 @@
+# Local additions to the containers that `astro dev start` runs.
+# Tasks run in the scheduler container, so only it needs these:
+#   - the whole repo (loader code, scripts and the dbt project), read-write so the loader can
+#     keep its downloads in data/ and dbt can write its run files;
+#   - the Snowflake key folder from your Mac, read-only. The key never enters the image or the repo.
+services:
+  scheduler:
+    volumes:
+      - ../..:/usr/local/airflow/repo
+      - ${HOME}/.snowflake/keys:/usr/local/airflow/snowflake_keys:ro
