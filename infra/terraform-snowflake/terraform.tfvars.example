@@ -1,0 +1,12 @@
+# Copy to terraform.tfvars (git-ignored) and fill in.
+# The org and account names come from:
+#   SELECT CURRENT_ORGANIZATION_NAME(), CURRENT_ACCOUNT_NAME();
+# The user and login names come from DESC USER (NAME and LOGIN_NAME rows).
+
+organization_name = "MYORG"
+account_name      = "MYACCOUNT"
+admin_user_name   = "myusername"
+admin_login_name  = "me@example.com"
+
+# Optional:
+# monthly_credit_quota = 10

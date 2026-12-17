@@ -1,5 +1,8 @@
 # Local development + CI.  dbt-databricks pins a compatible dbt-core (1.12.6 for 1.13.0).
 dbt-databricks==1.13.0
 
+# v2: the same dbt project also runs on Snowflake (both adapters share dbt-core 1.12.6)
+dbt-snowflake==1.12.6
+
 # Unit tests for the ingestion code
 pytest>=8,<10
