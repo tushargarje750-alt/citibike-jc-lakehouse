@@ -326,6 +326,61 @@ landed, no rows added to bronze, silver processed incrementally, gold rebuilt.
 | Unit tests in the suite | 69, all passing on the Mac | `pytest` |
 | Website | demo page at the root of GitHub Pages, dbt docs moved to `/dbt-docs/` | `.github/workflows/deploy-demo.yml` |
 
+## v2 Phase 1 — Snowflake (2026-12-09 to 2026-12-17)
+
+### Setup and infrastructure
+
+| Item | Value | Source |
+|---|---|---|
+| Account | Snowflake trial, Standard edition, AWS US East (N. Virginia), signed up 2026-12-09 | Snowflake sign-up |
+| Tools | dbt Core 1.12.6 with dbt-databricks 1.13.0 and dbt-snowflake 1.12.6 in one virtualenv; Terraform provider `snowflakedb/snowflake` v2.25.0 | `dbt --version`, `terraform init` |
+| Terraform apply | 13 added, 0 changed, 0 destroyed (warehouse, database, 2 schemas, role, service user, resource monitor, grants) | `terraform apply` |
+| Service-user login check | `CITIBIKE_SVC`, role `CITIBIKE_TRANSFORMER`, warehouse `CITIBIKE_WH`, database `CITIBIKE` | Python connector |
+
+### Loading bronze (`scripts/load_snowflake.py`)
+
+| Item | Value | Source |
+|---|---|---|
+| Test run | 2 months (202102, 202103) | full run below reports them as already loaded |
+| Full run | 68 files loaded, 0 failed; 135 JC files in the bucket | load summary, run `83c1c1e0ed01` |
+| Rows loaded in the full run | 5,489,117 | load summary |
+| Data size of the full run | 185.2 MB zipped, 1,150.0 MB as CSV | load summary |
+| Time of the full run | download 208.8 s, upload 120.0 s, `COPY INTO` 9.0 s, weather 28.4 s; 459.5 s in total | load summary |
+| Bronze after the full run | 5,511,121 rows in 70 months (202102 to 202611); 0 rows with a blank ride_id | load summary |
+| Rows counted at landing vs rows in bronze | 5,511,121 vs 5,511,121; 0 of 70 months with a mismatch | load summary |
+| Same months as Databricks bronze (202102 to 202610) | 5,426,445 rows, the same as Databricks | load summary minus the 84,676 rows of 202611 |
+| Weather | 4,120 days (2015-09-01 to 2026-12-11), 12 yearly files, 0 failures | load summary |
+| Repeat run | 0 loaded, 70 skipped, 0 mismatches, 7.5 s | load summary, run `a3bacb38ff50` |
+| Unit tests in the suite | 85 (16 new for the loader, all with a fake Snowflake connection); GitHub Actions green | `pytest`, Actions tab |
+
+### dbt on both engines (same 13 models)
+
+| Item | Snowflake | Databricks | Source |
+|---|---|---|---|
+| `dbt build` | 87 of 87 passed (13 models, 73 data tests, 1 unit test), 0 warnings | 87 of 87 passed, 0 warnings | `dbt build`, `dbt_run_summary.py` |
+| Build time (laptop, total elapsed) | 43.1 s on X-Small | 91.0 s on the serverless 2X-Small SQL warehouse | `dbt_run_summary.py` |
+| Slowest models | `int_trips__checked` 11.5 s, `fct_trips` 8.2 s | `fct_trips` 16.9 s, `int_trips__checked` 12.1 s | `dbt_run_summary.py` |
+| Bronze rows staged | 5,511,121 (70 months) | 5,426,445 (69 months; November not loaded in Databricks yet) | `silver_summary` |
+| Accepted / rejected / unaccounted | 5,443,601 / 67,520 / 0 | 5,358,983 / 67,462 / 0 | `silver_summary` |
+
+The Databricks warehouse first refused the connection ("Cannot create the resource, please try again later", as in Phase 9) and ran normally four minutes later.
+
+### Engine fingerprint (source months 202102 to 202610 on both engines)
+
+| Item | Value | Source |
+|---|---|---|
+| Metrics compared | 33 | `dbt run-operation compare_engines` |
+| Identical on both engines | 32, including staged 5,426,445, accepted 5,358,983, rejected 67,462 (every reason the same), total trip seconds 3,719,684,347, weekend trips 1,429,680, Monday trips 717,290, median 396 s, 90th percentile 1,189 s, trips per year 2021 to 2026 | `diff` of the two outputs |
+| Different | sum of daily mean temperature: 51,935.4 (Databricks) vs 52,006.9 (Snowflake) | `diff` |
+| Where the difference is | 2015 and 2016 identical; every year from 2017 differs by 5.9 to 8.2 degrees C (weather source data, see D40) | `dbt show`, per year |
+
+### Cost
+
+| Item | Value | Source |
+|---|---|---|
+| Credits used, 2026-12-09 to 2026-12-17 | 0.2437 in total: `CITIBIKE_WH` 0.2403, cloud services 0.0018, `COMPUTE_WH` 0.0016 | `INFORMATION_SCHEMA.WAREHOUSE_METERING_HISTORY` |
+| In dollars | about $0.49 at the Standard edition price of $2 per credit | |
+
 ## Notes on numbers that were measured at different times
 
 - The CI run measured in Phase 6 executed 46 Python unit tests. The suite grew to 53 in Phase 7;
