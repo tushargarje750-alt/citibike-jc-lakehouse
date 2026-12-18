@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Citi Bike JC lakehouse — v2: Snowflake, Airflow, API</title>
+  <meta name="description" content="v2 of the Citi Bike Jersey City & Hoboken lakehouse: the same dbt project on Snowflake and Databricks, orchestrated by Airflow, watched by data checks with e-mail alerts, and served by a read-only FastAPI service.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232a78d6'/%3E%3Ccircle cx='9.5' cy='20' r='5' fill='none' stroke='white' stroke-width='2.4'/%3E%3Ccircle cx='22.5' cy='20' r='5' fill='none' stroke='white' stroke-width='2.4'/%3E%3Cpath d='M9.5 20l5-8h6l2 8M13 9h4' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap top-inner">
+      <a class="brand" href="./">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7"/><circle cx="9.5" cy="20" r="5"/><circle cx="22.5" cy="20" r="5"/><path d="M9.5 20l5-8h6l2 8M13 9h4"/></svg>
+        Citi Bike JC lakehouse
+      </a>
+      <nav class="nav-v2" aria-label="Sections">
+        <a href="#engines">Two engines</a>
+        <a href="#airflow">Airflow</a>
+        <a href="#monitor">Monitoring</a>
+        <a href="#api">API</a>
+        <a href="./">v1 results</a>
+        <a href="https://github.com/tushargarje750-alt/citibike-jc-lakehouse">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero wrap">
+      <p class="eyebrow">v2 · Snowflake · Airflow · FastAPI · monitoring</p>
+      <h1>The same pipeline, on a second warehouse</h1>
+      <p class="lede">
+        v2 runs the project's dbt models on <strong>Snowflake</strong> as well as Databricks, orchestrates
+        the Snowflake side with <strong>Apache Airflow</strong> in Docker, checks it with
+        <strong>freshness and row-count monitors</strong> that send e-mail alerts, and serves the gold
+        tables through a small read-only <strong>FastAPI</strong> service. Everything is defined in code,
+        including the Snowflake warehouse, roles and users in Terraform.
+      </p>
+      <p class="note" id="v2-note">
+        <strong>About this page:</strong> every number was recorded from real runs and saved with the
+        page. The page never contacts Snowflake.
+      </p>
+    </section>
+
+    <section class="wrap" aria-label="v2 in numbers">
+      <div class="stats" id="v2-stats"></div>
+    </section>
+
+    <section id="engines" class="wrap" aria-labelledby="engines-title">
+      <div class="section-head">
+        <h2 id="engines-title">Two engines, one dbt project</h2>
+        <p class="section-sub">The same 13 dbt models and 74 tests run on Databricks and on Snowflake. Six expressions that Spark and Snowflake write differently go through small cross-database macros; the Databricks SQL is unchanged.</p>
+      </div>
+      <div class="grid">
+        <figure class="card" id="card-builds">
+          <figcaption><h3>Full dbt build</h3><p>87 steps (13 models, 73 data tests, 1 unit test), run from a laptop.</p></figcaption>
+        </figure>
+        <figure class="card" id="card-load">
+          <figcaption><h3>Loading Snowflake</h3><p>The same download code as v1, then <code>PUT</code> to a stage and one <code>COPY INTO</code>.</p></figcaption>
+        </figure>
+        <figure class="card span-2" id="card-compare">
+          <figcaption><h3>Do both engines get the same answers?</h3><p>36 counts and sums over the same source months, computed on each engine and compared.</p></figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="airflow" class="wrap" aria-labelledby="airflow-title">
+      <div class="section-head">
+        <h2 id="airflow-title">Orchestrated by Airflow</h2>
+        <p class="section-sub">Apache Airflow 3.4 runs in Docker through the Astro CLI. One DAG loads, builds, tests and checks the Snowflake side every Monday.</p>
+      </div>
+      <div class="grid">
+        <figure class="card" id="card-tasks">
+          <figcaption><h3>One run, task by task</h3><p>Seconds per task in a real run.</p></figcaption>
+        </figure>
+        <figure class="card" id="card-reliability">
+          <figcaption><h3>When something goes wrong</h3><p>Retries, time limits and alerts.</p></figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="monitor" class="wrap" aria-labelledby="monitor-title">
+      <div class="section-head">
+        <h2 id="monitor-title">Monitoring</h2>
+        <p class="section-sub">After every run, eight checks look at freshness and row counts. A failed check fails the Airflow task, which sends an e-mail. Every result is also stored in Snowflake.</p>
+      </div>
+      <div class="card" id="card-monitor"></div>
+    </section>
+
+    <section id="api" class="wrap" aria-labelledby="api-title">
+      <div class="section-head">
+        <h2 id="api-title">A read-only API</h2>
+        <p class="section-sub">A FastAPI service in Docker serves the gold tables. It signs in with a Snowflake role that can only <code>SELECT</code> the gold tables, caches answers for 15 minutes, and falls back to a saved copy of the gold tables when Snowflake cannot be reached.</p>
+      </div>
+      <div class="grid">
+        <figure class="card span-2" id="card-latency">
+          <figcaption><h3>Response times</h3><p>Milliseconds, measured from the laptop. The first request asks the data source; repeats come from the cache.</p></figcaption>
+        </figure>
+        <figure class="card" id="card-sample">
+          <figcaption><h3><code>GET /metrics/summary</code></h3><p>A real answer from Snowflake.</p></figcaption>
+        </figure>
+        <figure class="card" id="card-cost">
+          <figcaption><h3>What it all cost</h3><p>Snowflake credits on the trial account, everything on this page included.</p></figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="v2-pipeline" class="wrap" aria-labelledby="v2-pipeline-title">
+      <div class="section-head">
+        <h2 id="v2-pipeline-title">How v2 fits together</h2>
+        <p class="section-sub">Each part is in its own folder of the repository, with its own tests in GitHub Actions.</p>
+      </div>
+      <ol class="steps">
+        <li>
+          <span class="step-tag">Terraform</span>
+          <h3>Snowflake as code</h3>
+          <p>Warehouse that suspends after 60 s, database, schemas, a transformer role, a read-only API role, two key-pair users and a monthly credit cap.</p>
+        </li>
+        <li>
+          <span class="step-tag">Load</span>
+          <h3>Bronze</h3>
+          <p>New monthly files only, loaded with one <code>COPY INTO</code>; every month's rows are reconciled against the download.</p>
+        </li>
+        <li>
+          <span class="step-tag">dbt</span>
+          <h3>Silver and gold</h3>
+          <p>The v1 dbt project with a second target; the same rules, tests and quarantine table.</p>
+        </li>
+        <li>
+          <span class="step-tag">Airflow</span>
+          <h3>Schedule and checks</h3>
+          <p>Load, build, test and monitor in order, with retries, time limits and e-mail alerts.</p>
+        </li>
+        <li>
+          <span class="step-tag">API</span>
+          <h3>Serve</h3>
+          <p>FastAPI in Docker, read-only, cached, logged as JSON, with a snapshot fallback.</p>
+        </li>
+      </ol>
+      <div class="links-row">
+        <a class="button" href="https://github.com/tushargarje750-alt/citibike-jc-lakehouse#v2-snowflake-airflow-api-and-monitoring">Read the v2 section on GitHub</a>
+        <a class="button ghost" href="./">See the v1 results and charts</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap foot">
+    <p id="v2-foot"></p>
+    <p>
+      Trip data: <a href="https://citibikenyc.com/system-data">Citi Bike system data</a>, used under the NYC Bike Share data licence agreement.
+      Weather data by <a href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0).
+    </p>
+  </footer>
+
+  <noscript><p class="wrap note">This page needs JavaScript to show its numbers.</p></noscript>
+  <script src="v2.js"></script>
+</body>
+</html>

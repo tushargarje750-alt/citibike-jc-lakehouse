@@ -5,7 +5,8 @@
 
 **Live demo:** https://tushargarje750-alt.github.io/citibike-jc-lakehouse/
 (the pipeline's results in your browser; nothing to install)<br>
-**dbt docs and lineage graph:** https://tushargarje750-alt.github.io/citibike-jc-lakehouse/dbt-docs/
+**dbt docs and lineage graph:** https://tushargarje750-alt.github.io/citibike-jc-lakehouse/dbt-docs/<br>
+**v2 page (Snowflake, Airflow, API, monitoring):** https://tushargarje750-alt.github.io/citibike-jc-lakehouse/v2.html
 
 ![Demo page: headline numbers and trips per month for members and casual riders](docs/screenshots/demo.jpg)
 
@@ -198,7 +199,7 @@ flowchart LR
 | Snowflake objects | [infra/terraform-snowflake](infra/terraform-snowflake) | X-Small warehouse (60 s auto-suspend), database, schemas, a transformer role and a **read-only API role**, two key-pair service users, and a **10-credit monthly cap** |
 | Loader | [scripts/load_snowflake.py](scripts/load_snowflake.py) | Reuses the v1 landing code; `PUT` to a stage and one `COPY INTO` per run; a manifest drives incremental loads; every month is reconciled against the download counts |
 | dbt on two targets | [dbt/macros/cross_db.sql](dbt/macros/cross_db.sql) | Six expressions that Spark and Snowflake spell differently go through dispatched macros; `dbt build --target snowflake` |
-| Engine comparison | [dbt/macros/compare_engines.sql](dbt/macros/compare_engines.sql) | 33 counts and sums over the same months on both engines, compared with `diff` |
+| Engine comparison | [dbt/macros/compare_engines.sql](dbt/macros/compare_engines.sql) | 36 counts and sums over the same months on both engines, compared with `diff` |
 | Airflow | [orchestration/airflow](orchestration/airflow) | `load_bronze → dbt_run → dbt_test → monitor`; 2 retries, per-task time limits, a 1-hour run limit and a failure e-mail |
 | Monitor | [scripts/monitor_snowflake.py](scripts/monitor_snowflake.py) | Freshness of trips and weather, bronze vs download, staged = accepted + quarantined, gold vs silver, empty gold tables, month-on-year volume, quarantine share; results kept in `MONITOR_RESULTS` |
 | API | [api](api) | `/health`, `/metrics/summary`, `/metrics/daily`, `/metrics/top-stations`; read-only Snowflake user, 15-minute cache, JSON request logs, snapshot fallback |
@@ -209,7 +210,7 @@ flowchart LR
 |---|---|
 | Snowflake bronze | 5,511,121 rows from 70 monthly files (2021-02 to 2026-11); one `COPY INTO` in 9.0 s; 0 of 70 months differ from the download counts |
 | Same 13 dbt models on both engines | 87 of 87 checks pass on Snowflake (43.1 s) and on Databricks (91.0 s) |
-| Engine comparison, 2021-02 to 2026-10 | 32 of 33 metrics identical, including 5,358,983 accepted trips, 67,462 quarantined and 3,719,684,347 trip seconds; the 33rd is a small difference in the weather source data |
+| Engine comparison, 2021-02 to 2026-10 | 35 of 36 metrics identical, including 5,358,983 accepted trips, 67,462 quarantined and 3,719,684,347 trip seconds; the 36th is a small difference in the weather source data |
 | Airflow | load, dbt run and dbt test in 1 min 7 s; the monitor's 8 checks in about 12 s |
 | Alerts | failure e-mail received for a deliberately failing task and for a monitor check forced to fail |
 | API | first answers from Snowflake in 0.87–1.17 s; cached answers p95 under 2 ms; 0 errors in 1,600 benchmark requests, half of them with Snowflake unreachable (snapshot fallback) |

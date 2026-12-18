@@ -1,0 +1,491 @@
+{
+ "built_on": "2026-12-18",
+ "recorded_on": "2026-12-17 to 2026-12-18",
+ "comparison": {
+  "months": "2021-02 to 2026-10",
+  "metrics": [
+   {
+    "key": "accepted_rows",
+    "label": "Trips accepted",
+    "databricks": 5358983,
+    "snowflake": 5358983,
+    "same": true
+   },
+   {
+    "key": "approx_median_seconds",
+    "label": "Median trip (s)",
+    "databricks": 396,
+    "snowflake": 396,
+    "same": true
+   },
+   {
+    "key": "approx_p90_seconds",
+    "label": "90th percentile trip (s)",
+    "databricks": 1189,
+    "snowflake": 1189,
+    "same": true
+   },
+   {
+    "key": "casual_trips",
+    "label": "Casual trips",
+    "databricks": 1494837,
+    "snowflake": 1494837,
+    "same": true
+   },
+   {
+    "key": "distinct_ride_ids",
+    "label": "Distinct ride ids",
+    "databricks": 5358983,
+    "snowflake": 5358983,
+    "same": true
+   },
+   {
+    "key": "distinct_start_stations",
+    "label": "Start stations",
+    "databricks": 470,
+    "snowflake": 470,
+    "same": true
+   },
+   {
+    "key": "electric_trips",
+    "label": "Electric-bike trips",
+    "databricks": 2306592,
+    "snowflake": 2306592,
+    "same": true
+   },
+   {
+    "key": "max_duration_seconds",
+    "label": "Longest trip (s)",
+    "databricks": 86396,
+    "snowflake": 86396,
+    "same": true
+   },
+   {
+    "key": "member_trips",
+    "label": "Member trips",
+    "databricks": 3864146,
+    "snowflake": 3864146,
+    "same": true
+   },
+   {
+    "key": "min_duration_seconds",
+    "label": "Shortest trip (s)",
+    "databricks": 60,
+    "snowflake": 60,
+    "same": true
+   },
+   {
+    "key": "monday_trips",
+    "label": "Monday trips",
+    "databricks": 717290,
+    "snowflake": 717290,
+    "same": true
+   },
+   {
+    "key": "rejected_duplicate_ride_id",
+    "label": "Set aside: duplicate ride id",
+    "databricks": 40,
+    "snowflake": 40,
+    "same": true
+   },
+   {
+    "key": "rejected_duration_too_long",
+    "label": "Set aside: duration too long",
+    "databricks": 5408,
+    "snowflake": 5408,
+    "same": true
+   },
+   {
+    "key": "rejected_duration_too_short",
+    "label": "Set aside: duration too short",
+    "databricks": 61579,
+    "snowflake": 61579,
+    "same": true
+   },
+   {
+    "key": "rejected_missing_start_station",
+    "label": "Set aside: missing start station",
+    "databricks": 201,
+    "snowflake": 201,
+    "same": true
+   },
+   {
+    "key": "rejected_non_positive_duration",
+    "label": "Set aside: non positive duration",
+    "databricks": 234,
+    "snowflake": 234,
+    "same": true
+   },
+   {
+    "key": "rejected_rows",
+    "label": "Rows set aside",
+    "databricks": 67462,
+    "snowflake": 67462,
+    "same": true
+   },
+   {
+    "key": "round_trips",
+    "label": "Round trips",
+    "databricks": 270982,
+    "snowflake": 270982,
+    "same": true
+   },
+   {
+    "key": "staged_rows",
+    "label": "Rows in bronze",
+    "databricks": 5426445,
+    "snowflake": 5426445,
+    "same": true
+   },
+   {
+    "key": "sum_day_of_week",
+    "label": "Sum of weekdays",
+    "databricks": 21257906,
+    "snowflake": 21257906,
+    "same": true
+   },
+   {
+    "key": "sum_started_hour",
+    "label": "Sum of start hours",
+    "databricks": 75519358,
+    "snowflake": 75519358,
+    "same": true
+   },
+   {
+    "key": "sunday_trips",
+    "label": "Sunday trips",
+    "databricks": 668326,
+    "snowflake": 668326,
+    "same": true
+   },
+   {
+    "key": "total_duration_seconds",
+    "label": "Total trip seconds",
+    "databricks": 3719684347,
+    "snowflake": 3719684347,
+    "same": true
+   },
+   {
+    "key": "trips_in_2021",
+    "label": "Trips in 2021",
+    "databricks": 618101,
+    "snowflake": 618101,
+    "same": true
+   },
+   {
+    "key": "trips_in_2022",
+    "label": "Trips in 2022",
+    "databricks": 874991,
+    "snowflake": 874991,
+    "same": true
+   },
+   {
+    "key": "trips_in_2023",
+    "label": "Trips in 2023",
+    "databricks": 965200,
+    "snowflake": 965200,
+    "same": true
+   },
+   {
+    "key": "trips_in_2024",
+    "label": "Trips in 2024",
+    "databricks": 1044742,
+    "snowflake": 1044742,
+    "same": true
+   },
+   {
+    "key": "trips_in_2025",
+    "label": "Trips in 2025",
+    "databricks": 1002341,
+    "snowflake": 1002341,
+    "same": true
+   },
+   {
+    "key": "trips_in_2026",
+    "label": "Trips in 2026",
+    "databricks": 853608,
+    "snowflake": 853608,
+    "same": true
+   },
+   {
+    "key": "trips_without_end_station",
+    "label": "Trips without end station",
+    "databricks": 16695,
+    "snowflake": 16695,
+    "same": true
+   },
+   {
+    "key": "trips_without_weather",
+    "label": "Trips without weather",
+    "databricks": 0,
+    "snowflake": 0,
+    "same": true
+   },
+   {
+    "key": "weather_days",
+    "label": "Weather days",
+    "databricks": 4079,
+    "snowflake": 4079,
+    "same": true
+   },
+   {
+    "key": "weather_precipitation_mm",
+    "label": "Precipitation (mm)",
+    "databricks": 14573.3,
+    "snowflake": 14573.3,
+    "same": true
+   },
+   {
+    "key": "weather_temperature_sum",
+    "label": "Sum of daily mean temperature (\u00b0C)",
+    "databricks": 51935.4,
+    "snowflake": 52006.9,
+    "same": false
+   },
+   {
+    "key": "weather_wet_days",
+    "label": "Wet days",
+    "databricks": 1447,
+    "snowflake": 1447,
+    "same": true
+   },
+   {
+    "key": "weekend_trips",
+    "label": "Weekend trips",
+    "databricks": 1429680,
+    "snowflake": 1429680,
+    "same": true
+   }
+  ],
+  "identical": 35,
+  "total": 36
+ },
+ "builds": {
+  "snowflake": {
+   "steps": 87,
+   "ok": 87,
+   "warn": 0,
+   "failed": 0,
+   "seconds": 43.1
+  },
+  "databricks": {
+   "steps": 87,
+   "ok": 87,
+   "warn": 0,
+   "failed": 0,
+   "seconds": 91.0
+  }
+ },
+ "load": {
+  "rows": 5511121,
+  "months": 70,
+  "first_month": "2021-02",
+  "last_month": "2026-11",
+  "mismatched_months": 0,
+  "copy_seconds": 9.0,
+  "rerun_seconds": 7.5,
+  "csv_mb": 1150.0
+ },
+ "airflow": {
+  "tasks": [
+   [
+    "load_bronze",
+    16.4
+   ],
+   [
+    "dbt_run",
+    33.1
+   ],
+   [
+    "dbt_test",
+    16.3
+   ]
+  ],
+  "run_seconds": 67,
+  "monitor_seconds": 12,
+  "retries": 2,
+  "retry_minutes": 5,
+  "time_limits_minutes": {
+   "load_bronze": 30,
+   "dbt_run": 20,
+   "dbt_test": 15,
+   "monitor": 10
+  },
+  "run_limit_minutes": 60
+ },
+ "alerts": [
+  "A DAG that fails on purpose: e-mail received",
+  "The monitor forced to fail (trip freshness limit 5 days): e-mail received"
+ ],
+ "monitor": {
+  "run_id": "259a1ff18068",
+  "checks": [
+   {
+    "status": "OK",
+    "check": "trips_freshness",
+    "detail": "newest trip day 2026-11-30 is 18 days old (warn > 45, fail > 62)"
+   },
+   {
+    "status": "OK",
+    "check": "weather_freshness",
+    "detail": "newest weather day 2026-12-11 is 7 days old (warn > 10, fail > 21)"
+   },
+   {
+    "status": "OK",
+    "check": "bronze_matches_landing",
+    "detail": "70 months compared; differing: none"
+   },
+   {
+    "status": "OK",
+    "check": "staged_rows_accounted",
+    "detail": "staged 5,511,121 = accepted 5,443,601 + quarantined 67,520 + unaccounted 0"
+   },
+   {
+    "status": "OK",
+    "check": "gold_matches_silver",
+    "detail": "daily_ridership 5,443,601 trips vs fct_trips 5,443,601 rows"
+   },
+   {
+    "status": "OK",
+    "check": "gold_tables_not_empty",
+    "detail": "daily_ridership 2,127, top_stations 981, peak_hours 336, member_vs_casual 140, weather_impact 20, trip_duration_stats 28"
+   },
+   {
+    "status": "OK",
+    "check": "latest_month_volume",
+    "detail": "2026-11-01: 84,618 trips vs 76,679 a year earlier (ratio 1.10; warn below 0.5 or above 2.0)"
+   },
+   {
+    "status": "OK",
+    "check": "latest_month_quarantine",
+    "detail": "202611: 58 of 84,676 rows set aside (0.07%; warn > 2%, fail > 5%)"
+   }
+  ]
+ },
+ "api": {
+  "snowflake": {
+   "source": "snowflake",
+   "requests_per_endpoint": 200,
+   "endpoints": [
+    {
+     "endpoint": "/health",
+     "first_ms": 2.6,
+     "p50_ms": 0.8,
+     "p95_ms": 1.4,
+     "p99_ms": 1.8,
+     "max_ms": 2.9,
+     "errors": 0
+    },
+    {
+     "endpoint": "/metrics/summary",
+     "first_ms": 1174.9,
+     "p50_ms": 0.9,
+     "p95_ms": 1.7,
+     "p99_ms": 2.3,
+     "max_ms": 3.6,
+     "errors": 0
+    },
+    {
+     "endpoint": "/metrics/daily?start=2026-11-01&end=2026-11-30",
+     "first_ms": 934.4,
+     "p50_ms": 1.0,
+     "p95_ms": 1.9,
+     "p99_ms": 2.6,
+     "max_ms": 3.6,
+     "errors": 0
+    },
+    {
+     "endpoint": "/metrics/top-stations?limit=10",
+     "first_ms": 866.8,
+     "p50_ms": 1.0,
+     "p95_ms": 1.7,
+     "p99_ms": 2.4,
+     "max_ms": 3.3,
+     "errors": 0
+    }
+   ]
+  },
+  "snapshot": {
+   "source": "snapshot",
+   "requests_per_endpoint": 200,
+   "endpoints": [
+    {
+     "endpoint": "/health",
+     "first_ms": 2.6,
+     "p50_ms": 0.8,
+     "p95_ms": 1.5,
+     "p99_ms": 1.9,
+     "max_ms": 2.0,
+     "errors": 0
+    },
+    {
+     "endpoint": "/metrics/summary",
+     "first_ms": 1.3,
+     "p50_ms": 0.8,
+     "p95_ms": 0.9,
+     "p99_ms": 1.1,
+     "max_ms": 2.0,
+     "errors": 0
+    },
+    {
+     "endpoint": "/metrics/daily?start=2026-11-01&end=2026-11-30",
+     "first_ms": 1.4,
+     "p50_ms": 0.9,
+     "p95_ms": 1.0,
+     "p99_ms": 1.3,
+     "max_ms": 1.3,
+     "errors": 0
+    },
+    {
+     "endpoint": "/metrics/top-stations?limit=10",
+     "first_ms": 1.1,
+     "p50_ms": 0.9,
+     "p95_ms": 1.1,
+     "p99_ms": 1.2,
+     "max_ms": 1.4,
+     "errors": 0
+    }
+   ]
+  },
+  "requests": 1600,
+  "errors": 0,
+  "sample": {
+   "days": 2127,
+   "first_day": "2021-02-01",
+   "last_day": "2026-11-30",
+   "total_trips": 5443601,
+   "member_share": 0.7218,
+   "electric_share": 0.4339,
+   "avg_trips_per_day": 2559.3,
+   "busiest_day": {
+    "ride_date": "2026-09-12",
+    "trips": 4815
+   }
+  }
+ },
+ "cost": {
+  "period": "2026-12-09 to 2026-12-18",
+  "warehouses": [
+   [
+    "CITIBIKE_WH",
+    0.4742
+   ],
+   [
+    "COMPUTE_WH",
+    0.2568
+   ],
+   [
+    "Cloud services",
+    0.0023
+   ]
+  ],
+  "usd_per_credit": 2.0,
+  "total": 0.7333,
+  "usd": 1.47
+ },
+ "tests": {
+  "python_unit": 111,
+  "api": 26,
+  "airflow_dag": 13
+ }
+}

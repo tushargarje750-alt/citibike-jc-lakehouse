@@ -369,8 +369,8 @@ The Databricks warehouse first refused the connection ("Cannot create the resour
 
 | Item | Value | Source |
 |---|---|---|
-| Metrics compared | 33 | `dbt run-operation compare_engines` |
-| Identical on both engines | 32, including staged 5,426,445, accepted 5,358,983, rejected 67,462 (every reason the same), total trip seconds 3,719,684,347, weekend trips 1,429,680, Monday trips 717,290, median 396 s, 90th percentile 1,189 s, trips per year 2021 to 2026 | `diff` of the two outputs |
+| Metrics compared | 36 | `dbt run-operation compare_engines` |
+| Identical on both engines | 35, including staged 5,426,445, accepted 5,358,983, rejected 67,462 (every reason the same), total trip seconds 3,719,684,347, weekend trips 1,429,680, Monday trips 717,290, median 396 s, 90th percentile 1,189 s, trips per year 2021 to 2026 | `diff` of the two outputs |
 | Different | sum of daily mean temperature: 51,935.4 (Databricks) vs 52,006.9 (Snowflake) | `diff` |
 | Where the difference is | 2015 and 2016 identical; every year from 2017 differs by 5.9 to 8.2 degrees C (weather source data, see D40) | `dbt show`, per year |
 

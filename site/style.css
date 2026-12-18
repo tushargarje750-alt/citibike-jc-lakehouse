@@ -219,3 +219,34 @@ table.reasons tfoot td { font-weight: 650; border-top: 1px solid var(--axis); bo
 @media (max-width: 480px) {
   .steps { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* ---------- v2 page ---------- */
+.hbars { display: grid; gap: 8px; margin-top: 12px; }
+.hbar { display: grid; grid-template-columns: minmax(110px, 38%) 1fr auto; align-items: center; gap: 10px; font-size: 13px; }
+.hbar-label { color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hbar-track { background: var(--surface-2); border-radius: 4px; height: 14px; overflow: hidden; }
+.hbar-fill { display: block; height: 100%; border-radius: 4px; background: var(--s1); }
+.hbar-fill.s2 { background: var(--s2); }
+.hbar-fill.s3 { background: var(--s3); }
+.hbar-value { font-variant-numeric: tabular-nums; font-weight: 600; min-width: 52px; text-align: right; }
+dl.facts { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; margin: 12px 0 0; font-size: 13.5px; }
+dl.facts dt { color: var(--ink-2); }
+dl.facts dd { margin: 0; font-variant-numeric: tabular-nums; }
+.compare-summary { margin: 12px 0 0; font-size: 15px; }
+tr.differs td { background: var(--accent-wash); font-weight: 600; }
+.pill { display: inline-block; font-size: 12px; font-weight: 650; padding: 1px 9px; border-radius: 999px; color: #fff; }
+.pill.ok { background: var(--s3); }
+.pill.warn { background: #c48a00; }
+.pill.fail { background: #d03b3b; }
+#card-monitor table { margin-top: 12px; }
+#card-monitor td:nth-child(3) { color: var(--ink-2); }
+.table-scroll.tall { max-height: none; }
+ul.checklist { margin: 12px 0 0; padding-left: 18px; font-size: 13.5px; color: var(--ink-2); }
+ul.checklist li::marker { content: "✓  "; color: var(--s3); }
+pre.json { margin: 12px 0 0; padding: 12px; background: var(--surface-2); border-radius: 8px; font: 12.5px/1.5 var(--mono); overflow-x: auto; }
+@media (max-width: 760px) {
+  .hbar { grid-template-columns: minmax(90px, 40%) 1fr auto; }
+  dl.facts { grid-template-columns: 1fr; gap: 2px; }
+  nav.nav-v2 a:nth-child(-n+4) { display: none; }
+  dl.facts dd { margin-bottom: 6px; }
+}
