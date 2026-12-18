@@ -1,0 +1,5 @@
+ride_date,trips,member_trips,casual_trips,member_share,electric_trips,electric_share,median_duration_minutes,temperature_mean_c,weather_category,is_wet_day,is_weekend
+2026-11-27,2000,1500,500,0.75,800,0.4,6.1,8.2,clear,False,False
+2026-11-28,3000,1800,1200,0.6,1500,0.5,7.4,9.0,cloudy,False,True
+2026-11-29,1000,700,300,0.7,500,0.5,6.8,4.1,rain,True,True
+2026-11-30,2500,2000,500,0.8,1000,0.4,5.9,,clear,False,False

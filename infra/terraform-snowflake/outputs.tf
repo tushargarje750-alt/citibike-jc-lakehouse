@@ -26,3 +26,11 @@ output "service_user" {
 output "monthly_credit_quota" {
   value = snowflake_resource_monitor.citibike.credit_quota
 }
+
+output "api_role" {
+  value = snowflake_account_role.api_reader.name
+}
+
+output "api_user" {
+  value = snowflake_service_user.api.name
+}

@@ -8,8 +8,10 @@
 #     CITIBIKE_BRONZE    raw trips and weather (created here)
 #     CITIBIKE_SILVER,
 #     CITIBIKE_GOLD      created by dbt on its first run
-#   CITIBIKE_TRANSFORMER  the one role the project uses
-#   CITIBIKE_SVC          service user (key pair only) for the loader, dbt, Airflow and the API
+#   CITIBIKE_TRANSFORMER  loads and transforms (loader, dbt, Airflow)
+#   CITIBIKE_SVC          service user (key pair only) with that role
+#   CITIBIKE_API_READER,
+#   CITIBIKE_API_SVC      read-only role and user for the metrics API (api_reader.tf)
 
 locals {
   # The public key file has header and footer lines; Snowflake wants only the key body on one line.
@@ -111,7 +113,7 @@ resource "snowflake_grant_privileges_to_account_role" "schemas" {
 resource "snowflake_service_user" "citibike" {
   name              = "CITIBIKE_SVC"
   display_name      = "Citi Bike service user"
-  comment           = "Key-pair sign-in only. Used by the loader, dbt, Airflow and the API. Managed by Terraform."
+  comment           = "Key-pair sign-in only. Used by the loader, dbt and Airflow. Managed by Terraform."
   rsa_public_key    = local.service_public_key
   default_role      = snowflake_account_role.transformer.name
   default_warehouse = snowflake_warehouse.citibike.name

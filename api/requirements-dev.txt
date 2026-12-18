@@ -1,0 +1,4 @@
+# Tests: the runtime packages plus the HTTP client FastAPI's TestClient uses.
+-r requirements.txt
+httpx==0.29.0
+pytest>=8,<10

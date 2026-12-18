@@ -1,0 +1,15 @@
+# Local run of the Citi Bike metrics API:   cd api && docker compose up --build -d
+services:
+  api:
+    build: .
+    image: citibike-api:2.0.0
+    container_name: citibike-api
+    env_file: .env
+    ports:
+      - "8000:8000"
+    volumes:
+      # The API's private key, read-only. It never goes into the image or the repo.
+      - ${HOME}/.snowflake/keys:/keys:ro
+      # The saved copy of the gold tables, so a new export is used without rebuilding.
+      - ./snapshot:/app/snapshot
+    restart: unless-stopped

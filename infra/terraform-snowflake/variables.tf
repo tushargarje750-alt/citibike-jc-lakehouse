@@ -25,7 +25,7 @@ variable "admin_private_key_path" {
 }
 
 variable "service_public_key_path" {
-  description = "Public key for the service user that dbt, the loader, Airflow and the API sign in as."
+  description = "Public key for the service user that dbt, the loader and Airflow sign in as."
   type        = string
   default     = "~/.snowflake/keys/citibike_svc.pub"
 }
@@ -34,4 +34,10 @@ variable "monthly_credit_quota" {
   description = "Credits the project warehouse may use per month before it is suspended. 1 credit = 1 hour of an X-Small warehouse."
   type        = number
   default     = 10
+}
+
+variable "api_public_key_path" {
+  description = "Public key for the read-only API service user (v2 Phase 3)."
+  type        = string
+  default     = "~/.snowflake/keys/citibike_api.pub"
 }

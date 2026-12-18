@@ -1,0 +1,4 @@
+# Runtime dependencies of the Citi Bike API (installed in the Docker image).
+fastapi==0.168.3
+uvicorn==0.58.0
+snowflake-connector-python==5.4.0
