@@ -40,9 +40,10 @@ def test_expected_dags(dag_bag):
 
 def test_pipeline_order(dag_bag):
     dag = dag_bag.dags["citibike_snowflake"]
-    assert [t.task_id for t in dag.topological_sort()] == ["load_bronze", "dbt_run", "dbt_test"]
+    assert [t.task_id for t in dag.topological_sort()] == ["load_bronze", "dbt_run", "dbt_test", "monitor"]
     assert dag.get_task("load_bronze").downstream_task_ids == {"dbt_run"}
     assert dag.get_task("dbt_run").downstream_task_ids == {"dbt_test"}
+    assert dag.get_task("dbt_test").downstream_task_ids == {"monitor"}
 
 
 def test_pipeline_retries_timeouts_and_alert(dag_bag):
@@ -51,8 +52,11 @@ def test_pipeline_retries_timeouts_and_alert(dag_bag):
     assert dag.max_active_runs == 1
     assert dag.catchup is False
     for task in dag.tasks:
-        assert task.retries == 2, task.task_id
-        assert task.retry_delay == timedelta(minutes=5), task.task_id
+        if task.task_id == "monitor":
+            assert task.retries == 0          # the checks give the same answer every time
+        else:
+            assert task.retries == 2, task.task_id
+            assert task.retry_delay == timedelta(minutes=5), task.task_id
         assert task.execution_timeout is not None, task.task_id
         assert task.execution_timeout <= timedelta(minutes=30), task.task_id
         callbacks = task.on_failure_callback
@@ -65,12 +69,21 @@ def test_pipeline_commands(dag_bag):
     load = dag.get_task("load_bronze").bash_command
     run = dag.get_task("dbt_run").bash_command
     test = dag.get_task("dbt_test").bash_command
+    check = dag.get_task("monitor").bash_command
     assert "scripts/load_snowflake.py" in load
     assert "/bin/dbt run " in run and "--target snowflake" in run
     assert "/bin/dbt test " in test and "--target snowflake" in test
-    for command in (load, run, test):
+    for command in (load, run, test, check):
         assert command.startswith("set -euo pipefail;")   # any failing step fails the task
         assert "/usr/local/airflow/dbt_venv/bin/" in command
+
+
+def test_monitor_takes_its_thresholds_from_run_parameters(dag_bag):
+    dag = dag_bag.dags["citibike_snowflake"]
+    command = dag.get_task("monitor").bash_command
+    assert "scripts/monitor_snowflake.py" in command
+    assert "{{ params.trips_fail_days }}" in command and "{{ params.weather_fail_days }}" in command
+    assert dag.params["trips_fail_days"] == 62 and dag.params["weather_fail_days"] == 21
 
 
 def test_every_dag_has_tags_and_an_owner(dag_bag):

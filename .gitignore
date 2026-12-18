@@ -12,6 +12,7 @@ __pycache__/
 
 # --- dbt (generated on every run) ---
 dbt/target/
+dbt/target-snowflake/
 dbt/dbt_packages/
 dbt/logs/
 dbt/.user.yml
