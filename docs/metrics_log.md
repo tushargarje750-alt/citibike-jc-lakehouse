@@ -394,6 +394,20 @@ The Databricks warehouse first refused the connection ("Cannot create the resour
 | `dbt_test` (manual run) | 74 of 74 (73 data tests, 1 unit test) in 13.98 s inside dbt; 0 warnings | task log |
 | Failure e-mail | Received about a minute after triggering `alert_test`; names the DAG, task, run, attempt and error | Gmail |
 
+## v2 Phase 3 — metrics API (2026-12-18)
+
+| Item | Value | Source |
+|---|---|---|
+| Read-only role and user | Terraform apply: 9 added, 1 changed (a comment), 0 destroyed; `CITIBIKE_API_READER`, `CITIBIKE_API_SVC` | `terraform apply` |
+| Image | `citibike-api:2.0.0` on `python:3.13-slim` (FastAPI 0.168.3, uvicorn 0.58.0, snowflake-connector-python 5.4.0); first build 37.6 s; health check `healthy` | `docker compose build`, `docker compose ps` |
+| Snapshot export (as `CITIBIKE_API_READER`) | `daily_ridership` 2,127 rows, `top_stations` 981 rows; about 214 KB on disk | `python -m app.export_snapshot` |
+| `/metrics/summary` from Snowflake | 2,127 days (2021-02-01 to 2026-11-30), 5,443,601 trips, member share 0.7218, electric share 0.4339, 2,559.3 trips a day, busiest day 2026-09-12 with 4,815 trips — the same as the dbt gold summary | `curl` |
+| Response times from Snowflake (first request, cache miss) | summary 1,174.9 ms, daily 934.4 ms, top stations 866.8 ms | `scripts/api_benchmark.py` |
+| Response times, repeat requests (200 per endpoint, cached) | p50 0.9–1.0 ms, p95 1.7–1.9 ms, max 3.6 ms; `/health` p50 0.8 ms; 0 errors in 800 requests | `scripts/api_benchmark.py` |
+| Time spent inside the API for a cached answer | 0.17–0.20 ms | request log |
+| Fallback test (key file that does not exist) | Started on the snapshot by itself; first requests 1.1–1.4 ms, p50 0.8–0.9 ms, p95 0.9–1.5 ms; 0 errors in 800 requests | `/health` and `scripts/api_benchmark.py` on port 8001 |
+| Tests | 26 passed (inside `python:3.13-slim`) | `pytest` in Docker |
+
 ## Notes on numbers that were measured at different times
 
 - The CI run measured in Phase 6 executed 46 Python unit tests. The suite grew to 53 in Phase 7;
