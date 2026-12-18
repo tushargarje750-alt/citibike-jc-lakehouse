@@ -32,6 +32,10 @@ a bronze → silver → gold (medallion) architecture on **Delta Lake**. Transfo
 written in **dbt**, the pipeline runs as a scheduled **Databricks job defined in Terraform**, and
 **GitHub Actions** tests every push.
 
+**v2** runs the same pipeline on **Snowflake** as well: the same dbt project on a second target,
+orchestrated by **Apache Airflow** in Docker, watched by **freshness and row-count checks with e-mail
+alerts**, and served by a small read-only **FastAPI** service. See [v2](#v2-snowflake-airflow-api-and-monitoring).
+
 ## How to use this project
 
 There are four ways to use it. The first three need no Databricks account.
@@ -64,8 +68,9 @@ pip install -r requirements-dev.txt
 pytest
 ```
 
-The tests cover the ingestion logic, the helper scripts, the dashboard definition and the demo data
-file. To open the demo page from your own copy:
+The tests cover the ingestion logic, the Snowflake loader and monitor, the helper scripts, the
+dashboard definition and the demo data file. The API and the Airflow DAGs have their own tests
+(see [api/README.md](api/README.md) and [orchestration/airflow/README.md](orchestration/airflow/README.md)). To open the demo page from your own copy:
 
 ```bash
 python3 -m http.server 8000 --directory site
@@ -155,6 +160,64 @@ flowchart LR
 | Silver | `citibike_silver` | dbt types the data, applies nine named rejection rules, removes duplicate ride ids, and joins daily weather. `fct_trips` is an **incremental merge** on `ride_id`. Rejected rows go to `trips_quarantine` with the reason. |
 | Gold | `citibike_gold` | Six aggregate tables: daily ridership, top stations, peak hours, member vs casual, weather impact, trip-duration stats. Each is tested to add up to `fct_trips`. |
 
+## v2: Snowflake, Airflow, API and monitoring
+
+v2 adds a second warehouse and the pieces around it, without changing the Databricks pipeline:
+the Databricks job, its Terraform and the v1 CI checks run exactly as before (all 86 compiled
+Databricks SQL files were identical before and after the change).
+
+```mermaid
+flowchart LR
+    S3[("Citi Bike S3 bucket")]
+    OM[("Open-Meteo archive API")]
+
+    subgraph AF["Airflow 3.4 in Docker (Astro CLI): DAG citibike_snowflake, weekly"]
+        direction LR
+        T1["load_bronze<br/>PUT + COPY INTO"] --> T2["dbt_run<br/>--target snowflake"]
+        T2 --> T3["dbt_test<br/>73 data + 1 unit test"]
+        T3 --> T4["monitor<br/>8 freshness and row-count checks"]
+    end
+
+    subgraph SF["Snowflake: warehouse, database, roles and users in Terraform"]
+        direction LR
+        LAND["CITIBIKE_LANDING<br/>stage, manifest, monitor results"] --> BRZ["CITIBIKE_BRONZE"]
+        BRZ --> SLV["CITIBIKE_SILVER"] --> GLD["CITIBIKE_GOLD<br/>6 tables"]
+    end
+
+    S3 --> T1
+    OM --> T1
+    AF --> SF
+    AF -. "a task fails" .-> MAIL["E-mail alert"]
+    GLD -- "read-only role" --> API["FastAPI metrics API<br/>in Docker"]
+    SNAP[("Gold snapshot<br/>in the repo")] -. "fallback" .-> API
+    GH["GitHub Actions"] -. "tests every push" .-> AF
+```
+
+| Piece | Where | What it does |
+|---|---|---|
+| Snowflake objects | [infra/terraform-snowflake](infra/terraform-snowflake) | X-Small warehouse (60 s auto-suspend), database, schemas, a transformer role and a **read-only API role**, two key-pair service users, and a **10-credit monthly cap** |
+| Loader | [scripts/load_snowflake.py](scripts/load_snowflake.py) | Reuses the v1 landing code; `PUT` to a stage and one `COPY INTO` per run; a manifest drives incremental loads; every month is reconciled against the download counts |
+| dbt on two targets | [dbt/macros/cross_db.sql](dbt/macros/cross_db.sql) | Six expressions that Spark and Snowflake spell differently go through dispatched macros; `dbt build --target snowflake` |
+| Engine comparison | [dbt/macros/compare_engines.sql](dbt/macros/compare_engines.sql) | 33 counts and sums over the same months on both engines, compared with `diff` |
+| Airflow | [orchestration/airflow](orchestration/airflow) | `load_bronze → dbt_run → dbt_test → monitor`; 2 retries, per-task time limits, a 1-hour run limit and a failure e-mail |
+| Monitor | [scripts/monitor_snowflake.py](scripts/monitor_snowflake.py) | Freshness of trips and weather, bronze vs download, staged = accepted + quarantined, gold vs silver, empty gold tables, month-on-year volume, quarantine share; results kept in `MONITOR_RESULTS` |
+| API | [api](api) | `/health`, `/metrics/summary`, `/metrics/daily`, `/metrics/top-stations`; read-only Snowflake user, 15-minute cache, JSON request logs, snapshot fallback |
+
+**v2 results** (from [docs/metrics_log.md](docs/metrics_log.md)):
+
+| | |
+|---|---|
+| Snowflake bronze | 5,511,121 rows from 70 monthly files (2021-02 to 2026-11); one `COPY INTO` in 9.0 s; 0 of 70 months differ from the download counts |
+| Same 13 dbt models on both engines | 87 of 87 checks pass on Snowflake (43.1 s) and on Databricks (91.0 s) |
+| Engine comparison, 2021-02 to 2026-10 | 32 of 33 metrics identical, including 5,358,983 accepted trips, 67,462 quarantined and 3,719,684,347 trip seconds; the 33rd is a small difference in the weather source data |
+| Airflow | load, dbt run and dbt test in 1 min 7 s; the monitor's 8 checks in about 12 s |
+| Alerts | failure e-mail received for a deliberately failing task and for a monitor check forced to fail |
+| API | first answers from Snowflake in 0.87–1.17 s; cached answers p95 under 2 ms; 0 errors in 1,600 benchmark requests, half of them with Snowflake unreachable (snapshot fallback) |
+| Snowflake cost, 2026-12-09 to 2026-12-18 | 0.7333 credits (about $1.47) for everything above |
+
+How to run each part is in [orchestration/airflow/README.md](orchestration/airflow/README.md) and
+[api/README.md](api/README.md); the reasoning is in [docs/decisions.md](docs/decisions.md) (D32–D55).
+
 ## What the data shows
 
 - **5.36 million trips** from February 2021 to October 2026, about 2,556 a day. 2024 was the peak year with 1,044,742 trips.
@@ -219,11 +282,14 @@ and is scheduled for Mondays at 06:00 New York time.
 
 ![Databricks job run](docs/screenshots/job_run.png)
 
-**GitHub Actions.** [ci.yml](.github/workflows/ci.yml) runs three jobs on every push and pull request:
+**GitHub Actions.** [ci.yml](.github/workflows/ci.yml) runs these jobs on every push and pull request:
 
-1. Python unit tests for the ingestion logic, helper scripts and the dashboard definition.
-2. `terraform fmt -check` and `terraform validate`.
-3. A real `dbt build --full-refresh` against Databricks, on one month of data, into separate `ci_` schemas.
+1. Python unit tests for the ingestion logic, the Snowflake loader and monitor, helper scripts and the dashboard definition.
+2. API tests (v2), against a small fixture snapshot.
+3. Airflow DAG tests (v2): the DAGs import and have the intended order, retries, time limits and alert.
+4. `terraform fmt -check` and `terraform validate`, for the Databricks and the Snowflake folders.
+5. A real `dbt build --full-refresh` against Databricks, on one month of data, into separate `ci_` schemas,
+   plus a parse of the same project for the Snowflake target.
 
 [deploy-demo.yml](.github/workflows/deploy-demo.yml) publishes the website to GitHub Pages: the
 demo page at the root, and the dbt docs, rebuilt from the real schemas, under `/dbt-docs/`. If
@@ -235,6 +301,9 @@ Databricks (Free Edition, serverless, Unity Catalog) · Delta Lake · Auto Loade
 dbt-databricks 1.13 · Terraform (Databricks provider) · GitHub Actions · Python 3.12 · pytest ·
 Databricks AI/BI dashboards
 
+v2: Snowflake · dbt-snowflake 1.12 · Terraform (Snowflake provider) · Apache Airflow 3.4 (Astro CLI) ·
+Docker · FastAPI · Python 3.13
+
 ## Repository layout
 
 ```
@@ -242,8 +311,11 @@ ingestion/citibike_ingest/   plain-Python ingestion logic (listing, incremental 
 ingestion/notebooks/         thin Databricks notebooks: 01-02 landing, 03-04 bronze
 dbt/                         dbt project: staging, intermediate, marts/core (silver), marts/analytics (gold)
 infra/terraform/             the job and the dashboard as code
+infra/terraform-snowflake/   v2: Snowflake warehouse, database, roles, users and credit cap
+orchestration/airflow/       v2: Airflow (Astro) project: DAGs, alert e-mail, DAG tests
+api/                         v2: read-only FastAPI service, Dockerfile, gold snapshot, tests
 dashboards/                  dashboard definition (.lvdash.json)
-scripts/                     run summaries, docs site helper, demo data export
+scripts/                     run summaries, docs site helper, demo data export; v2 loader, monitor, API benchmark
 site/                        the demo website (HTML, CSS, JavaScript; no build step) and its data file
 tests/                       Python unit tests
 .github/workflows/           CI and website publishing
@@ -258,6 +330,11 @@ The reasoning behind each choice is in [docs/decisions.md](docs/decisions.md). T
 - **Free Edition constraints.** Serverless compute only, one small SQL warehouse, a daily usage quota, personal-access-token authentication, and local Terraform state.
 - **Republished months.** A republished file is detected and reloaded, and its rides replace the earlier rows. Rides that were removed from a republished file stay until a full refresh.
 - **Weather is one grid point** of a reanalysis dataset, not a station measurement.
+- **v2 runs on a Snowflake trial** that ends in January 2027. After that the API answers from its
+  committed snapshot; the loader, dbt target and monitor need a Snowflake account to run again.
+- **Airflow runs on a laptop** (Docker, Astro CLI), so the weekly schedule only fires while it is running.
+- **The two engines' weather differs slightly** from 2017 on (about 0.02 °C a day), because each
+  downloaded the Open-Meteo data at a different time; trips and every trip rule match exactly.
 
 ## Data sources
 

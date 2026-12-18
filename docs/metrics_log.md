@@ -408,6 +408,27 @@ The Databricks warehouse first refused the connection ("Cannot create the resour
 | Fallback test (key file that does not exist) | Started on the snapshot by itself; first requests 1.1–1.4 ms, p50 0.8–0.9 ms, p95 0.9–1.5 ms; 0 errors in 800 requests | `/health` and `scripts/api_benchmark.py` on port 8001 |
 | Tests | 26 passed (inside `python:3.13-slim`) | `pytest` in Docker |
 
+## v2 Phase 4 — monitoring and CI (2026-12-18)
+
+| Item | Value | Source |
+|---|---|---|
+| Monitor, run from the laptop | 8 of 8 OK: newest trip day 2026-11-30 (18 days old), newest weather day 2026-12-11 (7 days), 70 months compared with 0 differing, staged 5,511,121 = accepted 5,443,601 + quarantined 67,520 + 0, gold 5,443,601 = silver 5,443,601, no empty gold table, November 2026 84,618 trips vs 76,679 a year earlier (ratio 1.10), 58 of 84,676 rows set aside (0.07%) | `scripts/monitor_snowflake.py`, run `259a1ff18068` |
+| Monitor as the 4th Airflow task | 8 of 8 OK (newest weather day now 2026-12-12); about 12 s | task log, run `manual__2026-12-18T02:45:27` |
+| Alert test | Run triggered with `trips_fail_days = 5`: `monitor` failed (18 days > 5) and the failure e-mail was sent. It first went to the template's placeholder address; after the recipient was corrected, the test alert arrived in the inbox. | Gmail, run `manual__2026-12-18T02:59:42` |
+| Tests | 107 Python unit tests (22 new for the monitor), 26 API tests, 13 Airflow DAG and alert tests | `pytest`, GitHub Actions run for commit `1fda4ee` |
+
+### v2 Snowflake cost (trial account, Standard edition)
+
+| Warehouse | Credits, 2026-12-09 to 2026-12-18 |
+|---|---|
+| `CITIBIKE_WH` (loader, dbt, Airflow, API, monitor) | 0.4742 |
+| `COMPUTE_WH` (Snowsight worksheets) | 0.2568 |
+| Cloud services | 0.0023 |
+| **Total** | **0.7333 credits, about $1.47** at $2 per credit |
+
+`COMPUTE_WH` used about 0.23 credits for a handful of worksheet queries before its auto-suspend was
+set to 60 seconds on 2026-12-17; afterwards it added only 0.03.
+
 ## Notes on numbers that were measured at different times
 
 - The CI run measured in Phase 6 executed 46 Python unit tests. The suite grew to 53 in Phase 7;
